@@ -16,7 +16,6 @@ export const queueOptions = (
   metadata: { channel: channel?.isSendable() ? channel : null },
   leaveOnEndCooldown: QUEUE_LEAVE_ON_END_MS,
   onAfterCreateStream: () => Promise.resolve(null), // the default hook marks every stream as PCM; null keeps the Opus type
-  // discord-player forwards ffmpeg's Opus untouched only when every stage is off
   disableVolume: true,
   disableEqualizer: true,
   disableFilterer: true,
