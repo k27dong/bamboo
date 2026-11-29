@@ -2,6 +2,7 @@ export enum ErrorKind {
   NotInVoice = "not_in_voice",
   OtherVoiceChannel = "other_voice_channel",
   NoConnectPermission = "no_connect_permission",
+  VoiceChannelFull = "voice_channel_full",
   NoSpeakPermission = "no_speak_permission",
   NoSession = "no_session",
   NothingPlaying = "nothing_playing",
@@ -15,6 +16,7 @@ export const ERROR_TEXT: Record<ErrorKind, string> = {
   [ErrorKind.OtherVoiceChannel]: "I am already in a different voice channel.",
   [ErrorKind.NoConnectPermission]:
     "I don't have permission to join your voice channel.",
+  [ErrorKind.VoiceChannelFull]: "Your voice channel is full.",
   [ErrorKind.NoSpeakPermission]:
     "I don't have permission to speak in your voice channel.",
   [ErrorKind.NoSession]: "This server does not have an active player session.",
