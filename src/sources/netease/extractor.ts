@@ -1,3 +1,5 @@
+import { finished, PassThrough, pipeline } from "node:stream"
+
 import {
   BaseExtractor,
   createFFmpegStream,
@@ -34,6 +36,16 @@ import {
   SONG_LINK,
 } from "./constants"
 import type { NeteaseSong } from "./types"
+
+class ClosesWithReader extends PassThrough {
+  override pipe<T extends NodeJS.WritableStream>(
+    destination: T,
+    options?: { end?: boolean },
+  ): T {
+    finished(destination, () => this.destroy()) // discord-player drops the reader on a skip without closing this stream, which would leave ffmpeg running
+    return super.pipe(destination, options)
+  }
+}
 
 export class NeteaseExtractor extends BaseExtractor {
   static override identifier = EXTRACTOR_IDENTIFIER
@@ -78,19 +90,23 @@ export class NeteaseExtractor extends BaseExtractor {
 
   override async stream(track: Track): Promise<ExtractorStreamable> {
     const url = await getSongUrl(idFromLink(track.url))
-    return {
-      $fmt: StreamType.OggOpus,
-      stream: createFFmpegStream(url, {
-        fmt: "opus",
-        seek: 0, // without a number here, createFFmpegStream hands ffmpeg "-ss undefined"
-        encoderArgs: [
-          "-af",
-          `volume=${PLAYBACK_VOLUME}`,
-          "-frame_duration",
-          "20",
-        ],
-      }),
-    }
+    const encoder = createFFmpegStream(url, {
+      fmt: "opus",
+      seek: 0, // without a number here, createFFmpegStream hands ffmpeg "-ss undefined"
+      encoderArgs: [
+        "-af",
+        `volume=${PLAYBACK_VOLUME}`,
+        "-frame_duration",
+        "20",
+      ],
+    })
+    const song = new ClosesWithReader()
+    pipeline(encoder, song, (error) => {
+      if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") {
+        logger.error(`ffmpeg failed for ${track.title}`, error)
+      }
+    })
+    return { $fmt: StreamType.OggOpus, stream: song }
   }
 
   // discord-player calls this method when it wants some tracks for autoplay mode.
