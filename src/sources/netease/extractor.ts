@@ -1,11 +1,13 @@
+import { spawn } from "node:child_process"
 import { finished, PassThrough, pipeline } from "node:stream"
 
 import {
   BaseExtractor,
-  createFFmpegStream,
   type ExtractorInfo,
   type ExtractorSearchContext,
   type ExtractorStreamable,
+  FFmpeg,
+  FFMPEG_ARGS_STRING,
   type GuildQueueHistory,
   Playlist,
   QueryType,
@@ -90,20 +92,26 @@ export class NeteaseExtractor extends BaseExtractor {
 
   override async stream(track: Track): Promise<ExtractorStreamable> {
     const url = await getSongUrl(idFromLink(track.url))
-    const encoder = createFFmpegStream(url, {
-      fmt: "opus",
-      seek: 0, // without a number here, createFFmpegStream hands ffmpeg "-ss undefined"
-      encoderArgs: [
+    const ffmpeg = spawn(
+      FFmpeg.resolve().command,
+      [
+        ...FFMPEG_ARGS_STRING(url, "opus"),
         "-af",
         `volume=${PLAYBACK_VOLUME}`,
         "-frame_duration",
         "20",
+        "pipe:1",
       ],
-    })
+      { stdio: ["ignore", "pipe", "ignore"] }, // createFFmpegStream leaves two pipes open per song
+    )
+    const logFailure = (error: Error) =>
+      logger.error(`ffmpeg failed for ${track.title}`, error)
+    ffmpeg.on("error", logFailure)
     const song = new ClosesWithReader()
-    pipeline(encoder, song, (error) => {
+    pipeline(ffmpeg.stdout, song, (error) => {
+      ffmpeg.kill("SIGKILL")
       if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") {
-        logger.error(`ffmpeg failed for ${track.title}`, error)
+        logFailure(error)
       }
     })
     return { $fmt: StreamType.OggOpus, stream: song }
