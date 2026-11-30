@@ -25,14 +25,14 @@ export const requireVoice = (
   }
   const permissions = me?.permissionsIn(channel)
   if (me?.voice.channel !== channel) {
-    if (!permissions?.has(PermissionsBitField.Flags.Connect)) {
-      throw new BambooError(ErrorKind.NoConnectPermission)
-    }
     if (
       channel.full &&
-      !permissions.has(PermissionsBitField.Flags.MoveMembers)
+      !permissions?.has(PermissionsBitField.Flags.MoveMembers)
     ) {
       throw new BambooError(ErrorKind.VoiceChannelFull)
+    }
+    if (!channel.joinable) {
+      throw new BambooError(ErrorKind.NoConnectPermission)
     }
   }
   if (!permissions?.has(PermissionsBitField.Flags.Speak)) {
