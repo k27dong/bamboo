@@ -102,7 +102,7 @@ export class NeteaseExtractor extends BaseExtractor {
         "20",
         "pipe:1",
       ],
-      { stdio: ["ignore", "pipe", "ignore"] }, // createFFmpegStream leaves two pipes open per song
+      { stdio: ["ignore", "pipe", "ignore"] },
     )
     const logFailure = (error: Error) =>
       logger.error(`ffmpeg failed for ${track.title}`, error)
