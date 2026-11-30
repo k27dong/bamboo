@@ -50,9 +50,15 @@ export const registerPlayerEvents = (player: Player) => {
       logger.player(queue.channel, track.title)
 
       if (channel) {
-        await channel.send({
-          embeds: [NowPlayingMessage(track, queue)],
-        })
+        try {
+          await channel.send({
+            embeds: [NowPlayingMessage(track, queue)],
+          })
+        } catch (error) {
+          logger.warn(
+            `Couldn't post Now Playing for ${track.title} in ${queue.guild.name}: ${error instanceof Error ? error.message : String(error)}`,
+          )
+        }
       } else {
         logger.warn(`No channel to post Now Playing for ${track.title}`)
       }
