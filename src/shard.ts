@@ -1,4 +1,3 @@
-import chalk from "chalk"
 import { Client, GatewayIntentBits } from "discord.js"
 
 import { commands } from "@/commands"
@@ -6,15 +5,16 @@ import { registerDiscordEvents } from "@/discord/events"
 import { registerPlayerEvents } from "@/player/events"
 import { createPlayer } from "@/player/player"
 import { config } from "@/shared/config"
+import { logger } from "@/shared/logger"
 import { setCookie } from "@/sources/netease/client"
 import { NeteaseExtractor } from "@/sources/netease/extractor"
 import { login } from "@/sources/netease/login"
 
 process.on("unhandledRejection", (error) => {
-  console.error("Unhandled rejection:", error)
+  logger.error("Unhandled rejection", error)
 })
 process.on("uncaughtException", (error) => {
-  console.error("Uncaught exception:", error)
+  logger.error("Uncaught exception", error)
 })
 
 // Create new Discord and player clients
@@ -34,9 +34,9 @@ registerDiscordEvents(client, commands)
 client
   .login(config.discord.token)
   .then(() => {
-    console.log(`✅ Successfully started in ${chalk.bold(config.environment)}`)
+    logger.info(`✅ Successfully started in ${config.environment}`)
   })
   .catch((error) => {
-    console.error("❌ Failed to log in:", error)
+    logger.error("❌ Failed to log in", error)
     setTimeout(() => process.exit(1), 15_000)
   })

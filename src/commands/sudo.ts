@@ -4,6 +4,7 @@ import { match } from "ts-pattern"
 import { type Command, CommandName } from "@/discord/command"
 import { config } from "@/shared/config"
 import { timestampToDate } from "@/shared/format"
+import { logger } from "@/shared/logger"
 
 enum SudoAction {
   List = "ls",
@@ -80,8 +81,8 @@ async function getAllGuildsData(client: Client): Promise<ShardGuildData> {
 const listServers = async (client: Client) => {
   const { guilds, memberCount } = await getAllGuildsData(client)
 
+  logger.info(`${guilds.length} servers, ${memberCount} users`)
   console.table(guilds)
-  console.log("TOTAL USERS: " + memberCount)
 
   const shardInfo = client.shard ? ` (${client.shard.count} shards)` : ""
   return `\`\`\`Number of servers: ${guilds.length}${shardInfo}\nTotal users: ${memberCount}\`\`\``
