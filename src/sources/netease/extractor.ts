@@ -102,15 +102,23 @@ export class NeteaseExtractor extends BaseExtractor {
         "20",
         "pipe:1",
       ],
-      { stdio: ["ignore", "pipe", "ignore"] }, // createFFmpegStream leaves two pipes open per song
+      { stdio: ["ignore", "pipe", "ignore"] },
     )
     const logFailure = (error: Error) =>
       logger.error(`ffmpeg failed for ${track.title}`, error)
     ffmpeg.on("error", logFailure)
+    ffmpeg.on("exit", (code, signal) => {
+      if (code !== 0 && !ffmpeg.killed) {
+        logFailure(
+          new Error(`ffmpeg exited with code ${code}, signal ${signal}`),
+        )
+      }
+    })
     const song = new ClosesWithReader()
     pipeline(ffmpeg.stdout, song, (error) => {
+      if (!error) return
       ffmpeg.kill("SIGKILL")
-      if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") {
+      if (error.code !== "ERR_STREAM_PREMATURE_CLOSE") {
         logFailure(error)
       }
     })

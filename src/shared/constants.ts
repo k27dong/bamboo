@@ -1,4 +1,3 @@
-import chalk, { type ChalkInstance } from "chalk"
 import { RESTJSONErrorCodes } from "discord.js"
 import { QueueRepeatMode } from "discord-player"
 
@@ -82,32 +81,6 @@ export const UserSelectEmojiPool: string[] = [
   "🎁",
   "🧩",
 ]
-
-export enum LogLevel {
-  Info = "info",
-  Warn = "warn",
-  Error = "error",
-}
-
-export const LOG_LEVEL_COLORS: Record<LogLevel, ChalkInstance> = {
-  [LogLevel.Info]: chalk.green,
-  [LogLevel.Warn]: chalk.yellow,
-  [LogLevel.Error]: chalk.redBright,
-}
-
-export const LOG_TIME_ZONE = "America/Toronto"
-export const LOG_TIME_FORMAT = new Intl.DateTimeFormat("en-CA", {
-  timeZone: LOG_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-})
-export const LOG_LEVEL_WIDTH = 5
-export const LOG_COMMAND_WIDTH = 7
 
 export const PLAYBACK_VOLUME = 0.5
 export const QUEUE_LEAVE_ON_END_MS = 300_000
