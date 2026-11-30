@@ -42,7 +42,10 @@ const waitForSessionStarts = async () => {
   return gateway
 }
 
+let stopping = false
+
 const stopShards = (code: number) => {
+  stopping = true
   manager.shards.forEach((shard) => shard.kill())
   process.exit(code)
 }
@@ -80,6 +83,7 @@ manager.on("shardCreate", (shard) => {
   })
 
   shard.on("death", (process) => {
+    if (stopping) return // kill() reports a death for every shard the manager stops on purpose
     const child = process as ChildProcess
     logger.error(
       `Shard ${shard.id} died (exit: ${child.exitCode}, signal: ${child.signalCode})`,
