@@ -3,14 +3,33 @@ import { inspect } from "node:util"
 import chalk, { type ChalkInstance } from "chalk"
 import type { ChatInputCommandInteraction, VoiceBasedChannel } from "discord.js"
 
-import {
-  LOG_COMMAND_WIDTH,
-  LOG_LEVEL_COLORS,
-  LOG_LEVEL_WIDTH,
-  LOG_TIME_FORMAT,
-  LogLevel,
-} from "./constants"
 import { activeRequest } from "./context"
+
+enum LogLevel {
+  Info = "info",
+  Warn = "warn",
+  Error = "error",
+}
+
+const LOG_LEVEL_COLORS: Record<LogLevel, ChalkInstance> = {
+  [LogLevel.Info]: chalk.green,
+  [LogLevel.Warn]: chalk.yellow,
+  [LogLevel.Error]: chalk.redBright,
+}
+
+const LOG_TIME_ZONE = "America/Toronto"
+const LOG_TIME_FORMAT = new Intl.DateTimeFormat("en-CA", {
+  timeZone: LOG_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+})
+const LOG_LEVEL_WIDTH = 5
+const LOG_COMMAND_WIDTH = 7
 
 const timestamp = () => {
   const { year, month, day, hour, minute, second } = Object.fromEntries(
