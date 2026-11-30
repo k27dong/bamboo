@@ -2,6 +2,7 @@ import { type Client, Events } from "discord.js"
 import { AutoPoster } from "topgg-autoposter"
 
 import { config, Environment } from "@/shared/config"
+import { logger } from "@/shared/logger"
 
 import type { Command } from "./command"
 import { dispatch } from "./dispatch"
@@ -11,14 +12,14 @@ export const registerDiscordEvents = (
   commands: readonly Command[],
 ) => {
   client.on(Events.Error, (error) => {
-    console.error("❌ Discord client error:", error)
+    logger.error("❌ Discord client error", error)
   })
 
   client.on(Events.GuildCreate, (guild) => {
-    console.log(`✅ Joined guild: ${guild.name}`)
+    logger.info(`✅ Joined guild: ${guild.name}`)
   })
   client.on(Events.GuildDelete, (guild) => {
-    console.log(`❌ Left guild: ${guild.name}`)
+    logger.info(`❌ Left guild: ${guild.name}`)
   })
 
   client.on(Events.InteractionCreate, (interaction) => {
@@ -33,7 +34,7 @@ export const registerDiscordEvents = (
 
   client.on(Events.ClientReady, () => {
     const shardId = client.shard?.ids[0] ?? 0
-    console.log(`✅ Logged in as ${client.user?.tag} (Shard ${shardId})`)
+    logger.info(`✅ Logged in as ${client.user?.tag} (Shard ${shardId})`)
 
     // Only post Top.gg stats from shard 0 to avoid duplicate stats
     const isPrimaryShard = shardId === 0
@@ -44,15 +45,15 @@ export const registerDiscordEvents = (
     ) {
       const autoPoster = AutoPoster(config.topggToken, client)
       autoPoster.on("error", (error) => {
-        console.error("❌ Error in top.gg stats posting:", error)
+        logger.error("❌ Error in top.gg stats posting", error)
       })
-      console.log("⚙️ Top.gg stats posting enabled (shard 0)")
+      logger.info("⚙️ Top.gg stats posting enabled (shard 0)")
     } else if (!isPrimaryShard) {
-      console.log(`⚙️ Skipping top.gg stats posting (shard ${shardId})`)
+      logger.info(`⚙️ Skipping top.gg stats posting (shard ${shardId})`)
     } else {
-      console.log("⚙️ Skipping top.gg stats posting")
+      logger.info("⚙️ Skipping top.gg stats posting")
     }
 
-    console.log("🚀 Bamboo On")
+    logger.info("🚀 Bamboo On")
   })
 }

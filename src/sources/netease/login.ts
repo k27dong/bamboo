@@ -7,6 +7,7 @@ import qrcode from "qrcode-terminal"
 import { isMatching, match } from "ts-pattern"
 
 import { config, Environment } from "@/shared/config"
+import { logger } from "@/shared/logger"
 
 import {
   CLIENT_COOKIE,
@@ -34,7 +35,7 @@ const savedCookie = async (): Promise<string | null> => {
 const saveCookie = async (cookie: string) => {
   await fs.mkdir(COOKIE_DIR, { recursive: true })
   await fs.writeFile(COOKIE_PATH, cookie, "utf8")
-  console.log(`✅ Cookie saved to ${COOKIE_PATH}`)
+  logger.info(`✅ Cookie saved to ${COOKIE_PATH}`)
 }
 
 const waitForQrConfirmation = async (unikey: string): Promise<string> => {
@@ -62,7 +63,7 @@ const waitForQrConfirmation = async (unikey: string): Promise<string> => {
 }
 
 const qrLogin = async (): Promise<string> => {
-  console.log("Logging in to Netease Music...")
+  logger.info("Logging in to Netease Music...")
 
   const qrKey = await NeteaseCloudMusicApi.login_qr_key({
     cookie: LOGIN_COOKIE,
@@ -82,18 +83,18 @@ const qrLogin = async (): Promise<string> => {
 
   const cookie = await waitForQrConfirmation(unikey)
   await saveCookie(cookie)
-  console.log("✅ Successfully logged in to Netease Music")
+  logger.info("✅ Successfully logged in to Netease Music")
   return cookie
 }
 
 const sessionCookie = async (): Promise<string> => {
   if (config.netease.cookie) {
-    console.log("✅ NetEase cookie provided, skipping login")
+    logger.info("✅ NetEase cookie provided, skipping login")
     return config.netease.cookie
   }
   const saved = await savedCookie()
   if (saved) {
-    console.log("✅ NetEase cookie found, skipping login")
+    logger.info("✅ NetEase cookie found, skipping login")
     return saved
   }
   if (config.environment === Environment.Production) {

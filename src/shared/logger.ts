@@ -21,9 +21,11 @@ const timestamp = () => {
   return `${year}-${month}-${day} ${hour}:${minute}:${second}`
 }
 
+const source = process.env.SHARDS || "manager"
+
 const line = (level: LogLevel, message: string) =>
   [
-    chalk.grey(`[${timestamp()}] [s${process.env.SHARDS ?? 0}]`),
+    chalk.grey(`[${timestamp()}] [${source}]`),
     LOG_LEVEL_COLORS[level](level.padEnd(LOG_LEVEL_WIDTH)),
     message,
   ].join(" ")
@@ -42,6 +44,10 @@ const duration = (ms: number) =>
   ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`
 
 export const logger = {
+  info(message: string) {
+    console.log(line(LogLevel.Info, inRequest(message)))
+  },
+
   warn(message: string) {
     console.warn(line(LogLevel.Warn, inRequest(message)))
   },
