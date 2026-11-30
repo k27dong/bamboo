@@ -1,3 +1,4 @@
+import { DiscordAPIError, RESTJSONErrorCodes } from "discord.js"
 import {
   type GuildQueue,
   GuildQueueEvent,
@@ -50,13 +51,18 @@ export const registerPlayerEvents = (player: Player) => {
       logger.player(queue.channel, track.title)
 
       if (channel) {
+        const embed = NowPlayingMessage(track, queue)
         try {
-          await channel.send({
-            embeds: [NowPlayingMessage(track, queue)],
-          })
+          await channel.send({ embeds: [embed] })
         } catch (error) {
+          const cannotPost =
+            error instanceof DiscordAPIError &&
+            (error.code === RESTJSONErrorCodes.MissingAccess ||
+              error.code === RESTJSONErrorCodes.MissingPermissions ||
+              error.code === RESTJSONErrorCodes.UnknownChannel)
+          if (!cannotPost) throw error
           logger.warn(
-            `Couldn't post Now Playing for ${track.title} in ${queue.guild.name}: ${error instanceof Error ? error.message : String(error)}`,
+            `Couldn't post Now Playing for ${track.title} in ${queue.guild.name}: ${error.message}`,
           )
         }
       } else {
